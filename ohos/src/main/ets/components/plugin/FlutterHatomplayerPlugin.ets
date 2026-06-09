@@ -47,6 +47,9 @@ export default class FlutterHatomplayerPlugin implements FlutterPlugin, MethodCa
   private context: common.Context | null = null;
   private static playerCounter = 1;
 
+  // Global set of playerIds whose start() was called before the PlatformView existed
+  public static pendingStartSet: Set<number> = new Set<number>();
+
   // Track dynamic event message channels mapping by playerId
   private eventChannels: Map<number, BasicMessageChannel<PlayerEvent>> = new Map<number, BasicMessageChannel<PlayerEvent>>();
 
@@ -65,7 +68,7 @@ export default class FlutterHatomplayerPlugin implements FlutterPlugin, MethodCa
 
     // Register XComponent PlatformView Factory
     binding.getPlatformViewRegistry().registerViewFactory(
-      "flutter_hatomplayer_view",
+      "flutter_hatomplayer_view_texture",
       new HatomPlayerViewFactory()
     );
   }
@@ -166,6 +169,15 @@ export default class FlutterHatomplayerPlugin implements FlutterPlugin, MethodCa
         break;
       case "setExpectedFrameRate":
         this.setExpectedFrameRate(call, result);
+        break;
+      case "updateViewSize":
+        this.updateViewSize(call, result);
+        break;
+      case "showVideoOverlay":
+        this.showVideoOverlay(call, result);
+        break;
+      case "hideVideoOverlay":
+        this.hideVideoOverlay(call, result);
         break;
       case "release":
         this.releasePlayer(call, result);
@@ -308,8 +320,23 @@ export default class FlutterHatomplayerPlugin implements FlutterPlugin, MethodCa
   private start(call: MethodCall, result: MethodResult): void {
     try {
       const playerId = call.argument("playerHashValue") as number;
-      HatomPlayer.instance.start(playerId.toString());
-      result.success(0);
+      const view = HatomPlayerViewFactory.views.get(playerId);
+      if (!view) {
+        // PlatformView not yet created; add to global pending set so onLoad will start it
+        console.info("FlutterHatomplayerPlugin: PlatformView not yet created for playerId=" + playerId + ", adding to pendingStartSet");
+        FlutterHatomplayerPlugin.pendingStartSet.add(playerId);
+        result.success(0);
+      } else if (!view.surfaceReady) {
+        // XComponent surface not yet loaded; defer actual SDK start to onLoad callback
+        console.info("FlutterHatomplayerPlugin: XComponent surface not ready for playerId=" + playerId + ", deferring start to onLoad");
+        view.pendingStart = true;
+        result.success(0);
+      } else {
+        // Surface is already ready; start immediately
+        console.info("FlutterHatomplayerPlugin: XComponent surface ready for playerId=" + playerId + ", starting now");
+        HatomPlayer.instance.start(playerId.toString());
+        result.success(0);
+      }
     } catch (e) {
       result.success(-1);
     }
@@ -613,6 +640,61 @@ export default class FlutterHatomplayerPlugin implements FlutterPlugin, MethodCa
       result.success(-1);
     }
   }
+
+  private updateViewSize(call: MethodCall, result: MethodResult): void {
+    try {
+      const playerId = call.argument("playerId") as number;
+      const width = call.argument("width") as number;
+      const height = call.argument("height") as number;
+      console.info("FlutterHatomplayerPlugin: updateViewSize playerId = " + playerId + ", width = " + width + ", height = " + height);
+      
+      const view = HatomPlayerViewFactory.views.get(playerId);
+      if (view) {
+        view.updateSize(width, height);
+        result.success(0);
+      } else {
+        console.warn("FlutterHatomplayerPlugin: updateViewSize - view not found for playerId = " + playerId);
+        result.success(-1);
+      }
+    } catch (e) {
+      console.error("FlutterHatomplayerPlugin: updateViewSize error: " + e);
+      result.success(-1);
+    }
+  }
+
+  private showVideoOverlay(call: MethodCall, result: MethodResult): void {
+    try {
+      const playerId = call.argument("playerId") as number;
+      const x = call.argument("x") as number;
+      const y = call.argument("y") as number;
+      const width = call.argument("width") as number;
+      const height = call.argument("height") as number;
+      console.info("FlutterHatomplayerPlugin: showVideoOverlay playerId=" + playerId
+        + " x=" + x + " y=" + y + " w=" + width + " h=" + height);
+      // Publish overlay params to AppStorage so Index.ets ArkUI layer can render the overlay
+      AppStorage.setOrCreate<number>("videoOverlay_playerId", playerId);
+      AppStorage.setOrCreate<number>("videoOverlay_x", x);
+      AppStorage.setOrCreate<number>("videoOverlay_y", y);
+      AppStorage.setOrCreate<number>("videoOverlay_width", width);
+      AppStorage.setOrCreate<number>("videoOverlay_height", height);
+      AppStorage.setOrCreate<boolean>("videoOverlay_visible", true);
+      result.success(0);
+    } catch (e) {
+      console.error("FlutterHatomplayerPlugin: showVideoOverlay error: " + e);
+      result.success(-1);
+    }
+  }
+
+  private hideVideoOverlay(call: MethodCall, result: MethodResult): void {
+    try {
+      console.info("FlutterHatomplayerPlugin: hideVideoOverlay");
+      AppStorage.setOrCreate<boolean>("videoOverlay_visible", false);
+      result.success(0);
+    } catch (e) {
+      result.success(-1);
+    }
+  }
+
 
   // ==================== Conversions Helpers ====================
 

@@ -1,12 +1,8 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
-import 'dart:ui';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hatomplayer/play_config.dart';
 
@@ -82,6 +78,7 @@ class FlutterHatomplayer {
           textureId = mapData["textureId"];
         }
         playEventCallBack(HatomPlayerEvent(event, body: _convertEventBody(event, mapData)));
+        return null;
       });
       return true;
     } else {
@@ -292,30 +289,15 @@ class HatomPlayerWidget extends StatelessWidget {
     } catch (_) {
       isOhos = !Platform.isAndroid && !Platform.isIOS && !Platform.isMacOS && !Platform.isWindows && !Platform.isLinux;
     }
+
     if (isOhos) {
-      return PlatformViewLink(
+      return OhosView(
         key: ValueKey(player.playerId),
-        viewType: 'flutter_hatomplayer_view',
-        surfaceFactory: (BuildContext context, PlatformViewController controller) {
-          return OhosViewSurface(
-            controller: controller as OhosViewController,
-            hitTestBehavior: PlatformViewHitTestBehavior.opaque,
-            gestureRecognizers: const <Factory<OneSequenceGestureRecognizer>>{},
-          );
-        },
-        onCreatePlatformView: (PlatformViewCreationParams params) {
-          return PlatformViewsService.initExpensiveOhosView(
-            id: params.id,
-            viewType: 'flutter_hatomplayer_view',
-            layoutDirection: TextDirection.ltr,
-            creationParams: {'playerId': player.playerId},
-            creationParamsCodec: const StandardMessageCodec(),
-            onFocus: () {
-              params.onFocusChanged(true);
-            },
-          )
-            ..addOnPlatformViewCreatedListener(params.onPlatformViewCreated)
-            ..create();
+        viewType: 'flutter_hatomplayer_view_texture',
+        creationParams: {'playerId': player.playerId},
+        creationParamsCodec: const StandardMessageCodec(),
+        onPlatformViewCreated: (int id) {
+          debugPrint('HatomPlayer OhosView created with viewId: $id');
         },
       );
     } else {
