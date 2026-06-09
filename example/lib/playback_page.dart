@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_hatomplayer/flutter_hatomplayer.dart';
 import 'package:flutter_hatomplayer/hatom_player_event.dart';
+import 'package:flutter_hatomplayer/isc_http.dart';
 import 'package:flutter_hatomplayer/play_config.dart';
 
 import 'date_util.dart';
@@ -21,6 +22,11 @@ class _PlaybackPageState extends State<PlaybackPage> {
   /// 回放url
   static const String playUrl =
       'rtsp://10.66.165.106:655/EUrl/iB9RU3u/mark/c3RvcmFnZU9wdGltaXplPTEmbWVkaWFPcHRpbWl6ZT0x';
+
+  static const String iscEquipmentNumber = '1e5b8d4b9dc544fa8705c20da8920a4b';
+  static const String cameraIp = 'videos.hsa.fjlead.com:35443';
+  static const String appKey = '23970998';
+  static const String secretKey = 'LEmkXmtKN7fG64NBfK13';
 
   /// 回放url输入框控制器
   final TextEditingController playUrlController = TextEditingController(text: playUrl);
@@ -45,6 +51,48 @@ class _PlaybackPageState extends State<PlaybackPage> {
 
   /// 是否在拖动进度条
   bool _isSeeking = false;
+
+  @override
+  void initState() {
+    _initISCPlayer();
+    super.initState();
+  }
+
+  void _initISCPlayer() async {
+    //初始化配置
+    ArtemisConfig.host = cameraIp;
+    ArtemisConfig.appKey = appKey;
+    ArtemisConfig.appSecret = secretKey;
+
+    await Future.delayed(const Duration(milliseconds: 500));
+    _getPlaybackUrl(
+      iscEquipmentNumber,
+    );
+  }
+
+  void _getPlaybackUrl(String cameraCode) async {
+    try {
+      DateTime nowDate = DateTime.now();
+      DateTime startDate = nowDate.subtract(const Duration(days: 1));
+      DateTime endDate = nowDate.subtract(const Duration(minutes: 1));
+      String startTime = startDate.toIso8601String().replaceFirst(RegExp(r'...$'), "+08:00");
+      String endTime = endDate.toIso8601String().replaceFirst(RegExp(r'...$'), "+08:00");
+
+      Map ret = await IscApi.getPlaybackUrl(
+        cameraIndexCode: cameraCode,
+        beginTime: startTime,
+        endTime: endTime,
+        recordLocation: 1,
+        version: 1,
+        isHttps: true,
+      );
+      playUrlController.text = ret['data']['url'];
+      print(ret['data']['url']);
+      setState(() {});
+    } catch (e) {
+      print(e);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

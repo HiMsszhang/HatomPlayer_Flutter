@@ -11,6 +11,14 @@
     {
       "name": "EntryAbility_label",
       "value": "flutter_hatomplayer_example"
+    },
+    {
+      "name": "reason",
+      "value": "保存视频录像和截图需要存储权限"
+    },
+    {
+      "name": "micro_reason",
+      "value": "启用语音对讲功能需要麦克风权限"
     }
   ]
 }

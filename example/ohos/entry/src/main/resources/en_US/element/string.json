@@ -11,6 +11,14 @@
     {
       "name": "EntryAbility_label",
       "value": "flutter_hatomplayer_example"
+    },
+    {
+      "name": "reason",
+      "value": "Need storage permission to save video recordings and screenshots"
+    },
+    {
+      "name": "micro_reason",
+      "value": "Need microphone permission to enable voice talk features"
     }
   ]
 }
