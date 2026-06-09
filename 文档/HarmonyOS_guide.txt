@@ -1,0 +1,1175 @@
+--- Page 1 ---
+SDK 简介
+更新说明
+快速集成
+创建⼯程
+SDK 导⼊
+Module 导⼊
+SDK 初始化
+预览功能使⽤
+回放功能使⽤
+语⾳对讲功能使⽤
+混淆配置
+编程引导
+函数说明
+1. 初始化
+1.1 SDK 初始化
+1.2 设置视频配置
+2. 视频播放
+2.1 设置视频播放参数
+2.2 设置视频播放回调
+2.3 移除视频播放回调
+2.4 开始播放
+2.5 停⽌播放
+实时预览
+3.1 预览码流平滑切换
+3.2 获取实时流量
+4. ⽹络录像回放
+4.1 按绝对时间回放定位
+4.2 查询当前播放时间戳接⼝
+4.3 暂停回放
+4.4 恢复回放
+4.5 设置回放倍速
+5. 语⾳对讲
+5.1 设置语⾳对讲参数
+5.2 设置语⾳对讲回调
+5.3 移除语⾳对讲回调
+5.4 开启语⾳对讲
+5.5 关闭语⾳对讲
+6. 播放抓图
+6.1 预览回放抓图
+--- Page 2 ---
+7. 本地录像
+7.1 开启本地录像
+7.2 开启本地录像并转码
+7.3 关闭本地录像
+7.4 设置转码结束回调
+7.5 移除转码结束回调
+8. 声⾳控制
+8.1 声⾳控制
+9. 电⼦放⼤
+9.1 开启电⼦放⼤
+9.2 关闭电⼦放⼤
+10. 本地播放
+10.1 播放本地⽂件
+10.2 获取⽂件播放总时⻓
+10.3 获取当前已播放时⻓
+10.4 设置播放进度
+11. ⽂件转码
+11.1 对⽂件进⾏转码
+11.2 对⽂件进⾏转码（不转码私有数据，直接转封装）
+11.3 获取转码进度
+11.4 停⽌转码
+11.4 销毁转码
+12. 播放帧率设置
+12.1 获取码流帧率
+12.2 设置预期帧率
+12.3 设置多线程解码线程数
+回调函数定义
+错误码及说明
+常⻅问题排查
+SDK 简介
+SDK 的主要功能包括：监控点预览、回放、语⾳对讲功能。
+开发者拿到的 SDK 压缩⽂件，解压后包括 《 HarmonyOS 端编程指南》 ⽂档⼀
+份、 harmony_hatom_player_open 
+⽰例 Demo ⼀份。 Demo 仅作为⽰例，旨在直观的展⽰ SDK 的功能，界⾯较为简单，界⾯的实现不在本
+⽂档解释，请开发者参考 demo 中的⽰例代码及注释开发⾃⼰的界⾯和程
+序。 请开发者认真阅读本文档，以便于顺利进行 SDK 的接入和开发工作 
+。
+--- Page 3 ---
+环境要求：DevEco Studio 5.0.1版本及以上，Version 1.0.0及以上需要  HarmonyOS 5.0.0(12) 及以
+上
+更新说明
+Version 1.0.0(build20251110)
+⽀持监控点的预览、回放、语⾳对讲功能。
+⽀持播放过程中抓图、声⾳控制、本地录像、电⼦放⼤、⻥眼、倍速回放功能。
+⽀持播放本地录像⽂件功能。
+⽀持软硬解码、智能信息展⽰设置。
+⽀持⽔印展⽰，⽀持⽔印录像转码 ;
+快速集成
+本次 SDK 提供了 hatom-player module 。
+ hatom-player 提供视频预览、回放、语⾳对讲等核⼼功能。  如下图所⽰：
+
+--- Page 4 ---
+创建⼯程
+⽤⼾需要⾃⾏通过 DevEco Studio 创建新项⽬，并配置应⽤的名称、软件包名称和项⽬的位置。如果项⽬已
+创建，请忽略此步骤。
+SDK 导⼊
+当前提供两种导⼊⽅式
+Module 导⼊
+1. 使⽤ DevEco Studio 提供的 import Module 功能，将 hatom-player 直接导⼊到项⽬中。
+2. 打开  entry 模块的 module.json5 
+添加⽹络权限；如需使⽤ SDK 本地录像功能，需申请系统读写存储权限；如需使⽤ SDK 语⾳对讲功
+能，还需申请 Android 系统⻨克⻛权限。⽰例代码如下 :
+--- Page 5 ---
+"requestPermissions": [
+      {
+        "name": "ohos.permission.READ_MEDIA",
+        "reason": "$string:reason",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility"
+          ],
+          "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.MICROPHONE",
+        "reason": "$string:micro_reason",
+        "usedScene": {
+          "when": "inuse"
+        }
+      },
+      {
+        "name": "ohos.permission.INTERNET",
+        "usedScene": {
+          "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.GET_NETWORK_INFO"
+      }
+    ]
+⾄此，已完成 SDK 导⼊，可以开始进⾏开发了。
+SDK 初始化
+初始化⽅法必须在⼯程的 EntryAbility 类的 onCreate() ⽅法中调⽤。
+HatomPlayer.init();
+--- Page 6 ---
+预览功能使⽤
+    // 播放前设置播放配置
+    let playConfig = new PlayConfig()
+    // 开启智能信息
+    playConfig.privateData = this.showPrivateData
+    // 使用硬解码
+    playConfig.hardDecode = this.openHardDecode
+    // 开启水印
+    playConfig.waterOpen = true
+    // 设置水印字体
+    playConfig.ttfPath = "/data/storage/el2/base/haps/entry/files/songti.ttf"
+    let waterConfig = new WaterConfig()
+    let offset: WaterOffset[] = []
+    let fontWidth = 5
+    let fontHeight = 30
+    let content: string[] = []
+    // 水印内容
+    content.push(" 自定义水印 ")
+    offset.push(new WaterOffset(500, 160))
+    waterConfig.userWaterContent = content
+    // 水印宽度
+    waterConfig.waterFontWidth = fontWidth
+    // 水印高度
+    waterConfig.waterFontHeight = fontHeight
+    // 水印位置
+    waterConfig.waterOffset = offset
+    playConfig.waterJson = JSON.stringify(waterConfig)
+    HatomPlayer.instance.setPlayConfig(this.windowId, playConfig)
+    let sourceMap = new HashMap<string, string>()
+    sourceMap.set(HatomPlayer.HEADER_TOKEN, "s")
+    // 设置播放参数
+    //playUrl 为预览短链接，需要通过调用 openApi 获取
+    HatomPlayer.instance.setDataSource(this.windowId, this.playUrl, sourceMap)
+    // 设置播放回调
+    //status    共三种状态： SUCCESS （播放成功）、 FAILED （播放失败）、 EXCEPTION （取流异常）
+    // 错误码，只有  FAILED 和  EXCEPTION 才有值
+    HatomPlayer.instance.addPlayStatusCallback(this.windowId, (result: PlayResult, errorCode: strin
+      switch (result) {
+        case PlayResult.SUCCESS: {
+          if (this.playStatus != PlayStatus.PLAYING) {
+            this.playStatus = PlayStatus.PLAYING
+            this.showSuccess()
+          }
+--- Page 7 ---
+          break;
+        }
+        case PlayResult.FAILED: {
+          // 如果当前的状态为空闲或者停止，就不回调
+          if (this.playStatus == PlayStatus.IDLE || this.playStatus == PlayStatus.STOP) {
+            return
+          }
+          this.stopPlay()
+          this.playStatus = PlayStatus.FAIL
+          this.showError(errorCode)
+          break;
+        }
+        case PlayResult.EXCEPTION: {
+          this.stopPlay()
+          this.playStatus = PlayStatus.FAIL
+          this.showError(errorCode)
+          break;
+        }
+        case PlayResult.FINISH: {
+          break;
+        }
+      }
+    })
+    // 开启预览
+    HatomPlayer.instance.start(this.windowId)
+    // 关闭预览
+    HatomPlayer.instance.stop(this.windowId)
+--- Page 8 ---
+回放功能使⽤
+    // 播放前设置播放配置
+    let playConfig = new PlayConfig()
+    // 开启智能信息
+    playConfig.privateData = this.showPrivateData
+    // 使用硬解码
+    playConfig.hardDecode = this.openHardDecode
+    // 开启水印
+    playConfig.waterOpen = true
+    // 设置水印字体
+    playConfig.ttfPath = "/data/storage/el2/base/haps/entry/files/songti.ttf"
+    let waterConfig = new WaterConfig()
+    let offset: WaterOffset[] = []
+    let fontWidth = 5
+    let fontHeight = 30
+    let content: string[] = []
+    // 水印内容
+    content.push(" 自定义水印 ")
+    offset.push(new WaterOffset(500, 160))
+    waterConfig.userWaterContent = content
+    // 水印宽度
+    waterConfig.waterFontWidth = fontWidth
+    // 水印高度
+    waterConfig.waterFontHeight = fontHeight
+    // 水印位置
+    waterConfig.waterOffset = offset
+    playConfig.waterJson = JSON.stringify(waterConfig)
+    HatomPlayer.instance.setPlayConfig(this.windowId, playConfig)
+    // 计算开始时间，这里将获取到的录像片段的起止时间和指定的开始、结束时间进行比较
+    // 时间格式为  "yyyy-MM-dd'T'HH:mm:ss.SSSZ", 例如： "2018-05-07T14:41:57.819+03:00"
+    let startTimeDate = HikTimeUtils.timeMillis2ISOStr(startTime)
+    let endTimeDate = HikTimeUtils.timeMillis2ISOStr(endTime)
+    let sourceMap = new HashMap<string, string>()
+    sourceMap.set(HatomPlayer.HEADER_TOKEN, "s")
+    sourceMap.set(HatomPlayer.HEADER_START_TIME, startTimeDate)
+    sourceMap.set(HatomPlayer.HEADER_END_TIME, endTimeDate)
+    // 设置播放参数
+    //playUrl 为预览短链接，需要通过调用 openApi 获取
+    HatomPlayer.instance.setDataSource(this.windowId, this.playUrl, sourceMap)
+    // 设置播放回调
+    //status    共三种状态： SUCCESS （播放成功）、 FAILED （播放失败）、 EXCEPTION （取流异常）
+    // 错误码，只有  FAILED 和  EXCEPTION 才有值
+    HatomPlayer.instance.addPlayStatusCallback(this.windowId, (result: PlayResult, errorCode: strin
+--- Page 9 ---
+      switch (result) {
+        case PlayResult.SUCCESS: {
+          if (this.playStatus !== PlayStatus.PLAYING) {
+            this.playStatus = PlayStatus.PLAYING
+            this.showSuccess()
+          } else {
+            // 此时，应该是 seek 后的回调
+            this.playStatus = PlayStatus.PLAYING
+            this.showSuccess()
+          }
+          break;
+        }
+        case PlayResult.FAILED: {
+          // 如果当前的状态为空闲或者停止，就不回调
+          if (this.playStatus == PlayStatus.IDLE || this.playStatus == PlayStatus.STOP) {
+            return
+          }
+          this.stopPlay()
+          this.playStatus = PlayStatus.FAIL
+          this.showError(errorCode)
+          break;
+        }
+        case PlayResult.EXCEPTION: {
+          this.stopPlay()
+          this.playStatus = PlayStatus.FAIL
+          this.showError(errorCode)
+          break;
+        }
+        case PlayResult.FINISH: {
+          this.stopPlay()
+          this.playStatus = PlayStatus.STOP
+          // 回放结束的定位时间设置为第一次开始回放的定位时间
+          this.showFinish()
+          break;
+        }
+      }
+    })
+    // 开启回放
+    HatomPlayer.instance.start(this.windowId)
+    // 关闭回放
+    HatomPlayer.instance.stop(this.windowId)
+--- Page 10 ---
+语⾳对讲功能使⽤
+    let playConfig = new PlayConfig()
+    HatomPlayer.instance.setPlayConfig(this.windowId, playConfig)
+    let sourceMap = new HashMap<string, string>()
+    sourceMap.set(HatomPlayer.HEADER_TOKEN, "s")
+    // 设置对讲参数
+    //talkUrl 为对讲短链接，需要通过调用 openApi 获取
+    HatomPlayer.instance.setVoiceTalkDataSource(this.windowId, this.talkUrl, sourceMap)
+    // 设置对讲回调
+    // 播放结果回调
+    //status    共三种状态： SUCCESS （开启对讲成功）、 FAILED （开启对讲失败）、 EXCEPTION （取流异常）
+    // 错误码，只有  FAILED 和  EXCEPTION 才有值
+    HatomPlayer.instance.addTalkStatusCallback(this.windowId, (result: PlayResult, errorCode: strin
+      switch (result) {
+        case PlayResult.SUCCESS: {
+          this.talkTip = " 对讲中 ..."
+          break;
+        }
+        case PlayResult.FAILED: {
+          this.talkTip = " 对讲开启失败，错误码： " + errorCode
+          // this.stopTalk()
+          break;
+        }
+        case PlayResult.EXCEPTION: {
+          this.talkTip = " 对讲开启失败，错误码： " + errorCode
+          // this.stopTalk()
+          break;
+        }
+        case PlayResult.FINISH: {
+          break;
+        }
+      }
+    })
+    // 开启对讲
+    HatomPlayer.instance.startVoiceTalk(this.windowId)
+    // 关闭对讲
+    HatomPlayer.instance.stopVoiceTalk(this.windowId)
+混淆配置
+如果 App 需要使⽤ proguard 进⾏混淆打包，请添加以下混淆代码：
+--- Page 11 ---
+-enable-property-obfuscation
+-enable-toplevel-obfuscation
+-enable-filename-obfuscation
+-enable-export-obfuscation
+编程引导
+实时预览
+实时预览功能可以实时查看摄像机的监控画⾯，从⽽进⾏实时监控。本节对实时预览的接⼊流程进⾏详细
+说明。接⼝调⽤流程如下：
+
+--- Page 12 ---
+图中虚线框部分的模块是与预览模块相关，这些模块之间是并列的关系，各⾃完成相应的功能。
+录像回放
+该流程介绍录像回放功能接⼊，接⼝调⽤流程如下：
+图中虚线框部分的模块是与回放模块相关，这些模块之间是并列的关系，各⾃完成相应的功能。
+--- Page 13 ---
+语⾳对讲
+该流程介绍语⾳对讲功能接⼊，接⼝调⽤流程如下：
+函数说明
+1. 初始化
+1.1 SDK 初始化
+接⼝名称：
+export class HatomPlayer {
+    public static init()
+}
+--- Page 14 ---
+接⼝描述：
+SDK 初始化，调 SDK 其它接⼝的前提。
+参数说明：
+⽆
+返回值：
+⽆
+备注：
+1. 只需在 APP 启动时调⽤⼀次即可；
+1.2 设置视频配置
+接⼝名称：
+public setPlayConfig(windowId: string, config: PlayConfig)
+接⼝描述：
+设置视频配置。在开始播放前设置。
+参数说明：
+成员名 数据类型 必填 说明
+windowId string 是 窗⼝ ID
+playConfig PlayConfig 是 配置实体类
+PlayConfig 说明：
+成员名 数据类型 必填 说明
+fetchStreamType int 否 取流⽅式，默认  0 ，请勿修改
+hardDecode Boolean 否 是否使⽤硬解码，默认 false
+privateData Boolean 否 是否显⽰智能信息 , 默认 false
+timeout int 否 取流超时时间，单位秒，默认 20s
+secretKey String 否 解码秘钥。如果码流进⾏了加密，需要设置解码秘钥
+--- Page 15 ---
+成员名 数据类型 必填 说明
+waterOpen Boolean 否 是否开启⽔印，默认 false
+waterJson String 否 ⽔印信息字段
+ttfPath String 否 ⽔印字体库路径
+useSysAEC Boolean 否 使⽤系统消除回声⽅式，默认 true
+writePlayData Boolean 否 是否保存播放的流，默认 false
+openPlayerLog Boolean 否 是否开启播放⽇志，默认 false
+playLogPath String 否 播放⽇志存储路径
+返回值：
+⽆
+关联接⼝：
+⽆
+2. 视频播放
+2.1 设置视频播放参数
+接⼝名称：
+public setDataSource(windowId: string, url: string, playHeader: HashMap<string, string>)
+接⼝描述：
+设置视频参数，开启播放前设置。实时预览、录像回放开启播放时，需要⽤到的取流 url 及其他请求参数。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+path String 是 播放 url
+headers Map<String, String> 否 其他请求参数
+--- Page 16 ---
+已定义 HeaderParams
+成员名 数据类型 说明
+token String ⽤于 headers 中传递 token 的 key
+startTime String ⽤于 headers 中传递回放开始时间的 key
+endTime String ⽤于 headers 中传递回放结束时间的 key
+返回值：
+⽆
+关联接⼝：
+⽆
+备注：
+1. 有些第三⽅设备可能不⽀持⼦码流，只能以主码流形式预览，请求预览 URL 时注意取主码流的 URL 。
+2. 对该接⼝功能，开放平台 OpenAPI ⽀持在获取监控点取流 URL 的请求体 "expand" 
+字段中指定扩展字段为 :  "expand": " transcode=1&videotype=h264" 。否则 SDK ⽆法解码⼤华协议的码
+流，导致画⾯⽆法显⽰。
+3. 
+如果是为录像回放设置播放参数，请在 headerMap 中添加录像的开始时间和结束时间。时间格式
+为 'yyyy-MM-dd'T'HH:mm:ss.SSSZ' 
+。设置⽅式参⻅ Demo
+2.2 设置视频播放回调
+接⼝名称：
+public addPlayStatusCallback(windowId: string, callback: PlayStatusCallback)
+接⼝描述：
+设置视频播放状态回调，在播放前设置。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+--- Page 17 ---
+成员名 数据类型 必填 说明
+callback PlayStatusCallback 是 播放结果回调函数，详⻅ 回调函数定义 
+返回值：
+⽆
+关联接⼝：
+⽆
+2.3 移除视频播放回调
+接⼝名称：
+public removePlayStatusCallback(windowId: string)
+接⼝描述：
+移除视频播放状态回调，在播放结束后设置。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+⽆
+关联接⼝：
+详⻅ stop 。
+2.4 开始播放
+接⼝名称：
+public start(windowId: string)
+接⼝描述：
+开启视频预览或回放。
+--- Page 18 ---
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+⽆。播放状态和错误码统⼀在播放状态回调中返回。
+使⽤场景：
+视频预览或回放
+备注：
+1. 播放中可能因⽹络波动导致取流发⽣异常，需要在 异常回调中主动重新开启或者停止播放 。
+关联接⼝：
+详⻅ stop 。
+2.5 停⽌播放
+接⼝名称：
+public stop(windowId: string)
+接⼝描述：
+停⽌实时预览或录像回放。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+⽆
+备注：
+停⽌播放失败不影响下次开启。
+--- Page 19 ---
+关联接⼝：
+详⻅ start 。
+实时预览
+3.1 预览码流平滑切换
+接⼝名称：
+public changeStream(windowId: string, quality: Quality)
+接⼝描述：
+切换码流清晰度接⼝，⽤于码流⽆缝切换⾼清 - 标清，不会出现⿊屏。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+quality Quality 否 ⽬标清晰度
+返回值：
+⽆
+使⽤场景：
+主⼦码流平滑⽆缝切换，提升⽤⼾体验。
+备注：
+1. 使⽤码流平滑切换接⼝之前，必须先调⽤ 设置视频播放参数 接⼝ , 设置新的取流 url, 详⻅ Demo ；
+关联接⼝：
+详⻅ 设置视频播放参数 、 stop 。
+3.2 获取实时流量
+接⼝名称：
+public getTotalTraffic(windowId: string): number
+--- Page 20 ---
+接⼝描述：
+切换码流清晰度接⼝，⽤于码流⽆缝切换⾼清 - 标清，不会出现⿊屏。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+当前流量，单位 KB
+使⽤场景：
+展⽰预览使⽤的流量，提升⽤⼾体验。
+备注：
+1. 计算总流程时需要累加 , 详⻅ Demo ；
+关联接⼝：
+⽆
+4. ⽹络录像回放
+4.1 按绝对时间回放定位
+接⼝名称：
+public seekPlayback(windowId: string, seekTime: string)
+接⼝描述：
+在录像回放的开始时间和结束时间之间进⾏播放定位控制。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+--- Page 21 ---
+成员名 数据类型 必填 说明
+seekTime String 是 定位录像⽂件的开始时间，时间格式为 'yyyy-MM-
+dd'T'HH:mm:ssSSSZ'
+返回值：
+⽆。播放状态和错误码统⼀在播放状态回调中返回。
+备注：
+1. 使⽤按绝对时间回放定位接⼝之前，必须先调⽤开始回放接⼝；
+2. 定位播放时，时间格式为 'yyyy-MM-dd'T'HH:mm:ss.SSSZ' 。
+关联接⼝：
+详⻅ start 。
+4.2 查询当前播放时间戳接⼝
+接⼝名称：
+public getOSDTime(windowId: string): number
+接⼝描述：
+查询当前播放时间戳。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+-1 表⽰失败，⼤于等于 0 时表⽰当前回放的时间戳，单位：毫秒。
+备注：
+请在播放成功后调⽤。
+关联接⼝：
+⽆
+--- Page 22 ---
+4.3 暂停回放
+接⼝名称：
+public pause(windowId: string)
+接⼝描述：
+暂停录像回放取流及解码播放。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+⽆
+备注：
+⽆
+关联接⼝：
+详⻅ resume 。
+4.4 恢复回放
+接⼝名称：
+public resume(windowId: string)
+接⼝描述：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+参数说明：
+⽆
+返回值：
+--- Page 23 ---
+⽆
+备注：
+⽆
+关联接⼝：
+详⻅ pause 。
+4.5 设置回放倍速
+接⼝名称：
+public setPlaybackSpeed(windowId: string, speed: number)
+接⼝描述：
+设置回放的播放速度，默认⼀倍速。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+speed PlaybackSpeed 是
+回放播放速度倍数，使⽤ PlaybackSpeed 枚举类
+PlaybackSpeed.ONE_EIGHTH 1/8 倍速
+PlaybackSpeed.QUARTER 1/4 倍速
+PlaybackSpeed.HALF 1/2 倍速
+PlaybackSpeed.NORMAL 1 倍速
+PlaybackSpeed.DOUBLE 2 倍速
+PlaybackSpeed.FOUR 4 倍速
+PlaybackSpeed.EIGHT 8 倍速
+返回值：
+⽆
+备注：
+⽆。
+关联接⼝：
+--- Page 24 ---
+⽆
+5. 语⾳对讲
+5.1 设置语⾳对讲参数
+接⼝名称：
+public setVoiceTalkDataSource(windowId: string, url: string, playHeader: HashMap<string, string>)
+接⼝描述：
+设置语⾳对讲参数，开启对讲前设置。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+url String 是 语⾳对讲取流 URL ，不能为空
+playHeader Map<String, String> 否 其他请求参数
+返回值：
+⽆
+关联接⼝：
+⽆
+备注：
+1. 如需传递 token ，请在 headers 中增加 Token 赋值。
+5.2 设置语⾳对讲回调
+接⼝名称：
+public addTalkStatusCallback(windowId: string, callback: PlayStatusCallback)
+接⼝描述：
+设置语⾳对讲结果回调，在对讲前设置。
+--- Page 25 ---
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+callback PlayStatusCallback 是 对讲结果回调函数，详⻅ 回调函数定义 
+返回值：
+⽆
+关联接⼝：
+⽆
+5.3 移除语⾳对讲回调
+接⼝名称：
+public removeTalkStatusCallback(windowId: string)
+接⼝描述：
+移除语⾳对讲结果回调，在结束对讲后设置。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+⽆
+关联接⼝：
+⽆
+5.4 开启语⾳对讲
+接⼝名称：
+public startVoiceTalk(windowId: string)
+--- Page 26 ---
+接⼝描述：
+开启语⾳对讲。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+⽆。对讲状态和错误码统⼀在对讲结果回调中返回。
+使⽤场景：
+移动端与设备端进⾏实时语⾳对讲。
+备注：
+1. 对讲过程中可能因⽹络波动或对讲通道被占⽤导致发⽣异常，需要在异常回调中主动关闭语⾳对讲。
+关联接⼝：
+详⻅ stopVoiceTalk 。
+5.5 关闭语⾳对讲
+接⼝名称：
+public stopVoiceTalk(windowId: string)
+接⼝描述：
+关闭语⾳对讲。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+⽆
+--- Page 27 ---
+备注：
+关闭失败不影响下次开启。
+关联接⼝：
+详⻅ startVoiceTalk 。
+6. 播放抓图
+6.1 预览回放抓图
+接⼝名称：
+public screenshot(windowId: string, filePath: string)
+接⼝描述：
+在视频预览或回放时，从视频中抓取⼀帧，并保存⾄指定的本地⽂件路径。
+参数说明：
+成员名 数据类型 必填 说明
+windowIdString 是 窗⼝ ID
+filePath String 是
+要保存的图⽚绝对路径（含⽂件名），
+根据⽂件名后缀确定保存的图⽚格式（⽀持 jpg ），例： “/SnapShot/
+测试监控点 .jpg” 。
+返回值：
+⽆
+备注：
+本地抓图⽂件可以通过⼿机⾃带图⽚应⽤查看。
+关联接⼝：
+⽆。
+--- Page 28 ---
+7. 本地录像
+7.1 开启本地录像
+接⼝名称：
+public startRecord(windowId: string, filePath: string)
+接⼝描述：
+在视频预览或回放时，保存录像数据流，并保存⾄指定的本地⽂件路径。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+filePath String 是 要保存的录像⽂件绝对路径（含⽂件名）
+返回值：
+⽆
+备注：
+1. 因缓存原因录像会有  2~3 秒延时。
+2. 使⽤此接⼝保存的录像⽂件，只可以使⽤ SDK 进⾏播放。
+关联接⼝：
+详⻅ stopRecord 。
+7.2 开启本地录像并转码
+接⼝名称：
+public startRecordAndConvert(windowId: string, filePath: string)
+接⼝描述：
+在视频预览或回放时，保存录像数据流，转码并保存⾄指定的本地⽂件路径。
+参数说明：
+--- Page 29 ---
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+filePath String 是 要保存的录像⽂件绝对路径（含⽂件名）
+返回值：
+⽆
+备注：
+1. 因缓存原因录像会有  2~3 秒延时。
+2. 使⽤此接⼝保存的录像⽂件，可以使⽤市⾯上⼤部分播放器进⾏播放，同时也可以使⽤ SDK 进⾏播
+放。
+3. 添加⽔印的录像转码后，视频已有⽔印，请不要⽤ SDK 进⾏播放，否则会产⽣双重⽔印。
+关联接⼝：
+详⻅ stopRecord 。
+7.3 关闭本地录像
+接⼝名称：
+public stopRecord(windowId: string)
+接⼝描述：
+在视频预览或回放时，关闭录像流。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+⽆
+备注：
+⽆
+--- Page 30 ---
+关联接⼝：
+详⻅ startRecord 。
+7.4 设置转码结束回调
+接⼝名称：
+public addFormatEndCallback(windowId: string, callback: FormatEndCallback)
+接⼝描述：
+在开启录像转码前设置时，监听转码结束状态。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+callback FormatEndCallback 是 转码结果回调函数，详⻅ 回调函数定义 
+返回值：
+⽆
+备注：
+⽆
+关联接⼝：
+详⻅ startRecordAndConvert 。
+7.5 移除转码结束回调
+接⼝名称：
+public removeFormatEndCallback(windowId: string)
+接⼝描述：
+移除转码结束回调，结束转码录像时调⽤。
+参数说明：
+--- Page 31 ---
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+⽆
+备注：
+⽆
+关联接⼝：
+详⻅ addFormatEndCallback 。
+8. 声⾳控制
+8.1 声⾳控制
+接⼝名称：
+public enableAudio(windowId: string, isOpen: boolean)
+接⼝描述：
+打开预览或回放中的声⾳，只作⽤于⼀路预览或回放。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+isOpen boolean 是 打开预览或回放中的声⾳，只作⽤于⼀路预览或回放。
+返回值：
+⽆
+备注：
+1. 打开声⾳，同⼀时刻只能有⼀路声⾳。如果现在已经有声⾳打开，则需要关闭已经打开的声⾳。
+2. 默认情况下是不开启声⾳的。
+--- Page 32 ---
+关联接⼝：
+⽆
+9. 电⼦放⼤
+9.1 开启电⼦放⼤
+接⼝名称：
+public openDigitalZoom(windowId: string, oRect: number[], curRect: number[]): number {
+接⼝描述：
+执⾏电⼦放⼤功能。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+oRect number[] 是 最初的显⽰区域的坐标矩形
+curRect number[] 是 ⽬标显⽰区域的坐标矩形
+返回值：
+返回 0 代表操作成功，其他为错误码。
+备注：
+1. 电⼦放⼤⽀持倍率为 1-10 倍。
+2. 默认情况下不开启电⼦放⼤的。
+关联接⼝：
+详⻅ closeDigitalZoom 
+9.2 关闭电⼦放⼤
+接⼝名称：
+public closeDigitalZoom(windowId: string): number
+--- Page 33 ---
+接⼝描述：
+关闭电⼦放⼤功能。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+返回 0 代表操作成功，其他为错误码。
+备注：
+1. 电⼦放⼤⽀持倍率为 1-10 倍。
+2. 默认情况下是不开启电⼦放⼤的。
+关联接⼝：
+详⻅ openDigitalZoom 
+10. 本地播放
+10.1 播放本地⽂件
+接⼝名称：
+public playFile(windowId: string, filePath: string)
+接⼝描述：
+播放本地⽂件 ;
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+filePath String 是 本地⽂件的 File 绝对路径
+返回值：
+--- Page 34 ---
+⽆
+备注：
+配合 设置播放结果监听 ⽅法，可以获取播放结果及错误码
+关联接⼝：
+详⻅ setPlayStatusCallback 
+10.2 获取⽂件播放总时⻓
+接⼝名称：
+public getTotalTime(windowId: string): number
+接⼝描述：
+获取播放⽂件的播放总时⻓ ;
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+播放总时⻓，单位为：秒
+备注：
+1. 播放成功后调⽤，否则返回 -1 ；
+关联接⼝：
+⽆
+10.3 获取当前已播放时⻓
+接⼝名称：
+public getPlayedTime(windowId: string): number
+接⼝描述：
+--- Page 35 ---
+获取播放⽂件的已播放时⻓ ;
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+已播放时⻓，单位为：秒
+备注：
+1. 播放成功后调⽤，否则返回 -1 ；
+关联接⼝：
+⽆
+10.4 设置播放进度
+接⼝名称：
+public setCurrentFrame(windowId: string, scale: number): number
+接⼝描述：
+设置当前⽂件的播放进度百分⽐
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+scale double 是 播放百分⽐，取值范围  0-1.0
+返回值：
+返回 0 代表操作成功，其他为错误码。
+备注：
+⽆
+--- Page 36 ---
+关联接⼝：
+⽆
+11. ⽂件转码
+11.1 对⽂件进⾏转码
+接⼝名称：
+public startTransFile(windowId: string, filePath: string, targetPath: string, ttfPath: string): boo
+接⼝描述：
+对录制的海康码流⽂件进⾏转码，转成标准码流，可以被⼤多数设备直接播放，⽀持私有数据和⽔印
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+filePath String 是 ⽬标转码⽂件路径
+targetPath String 是 转码⽂件存储路径
+ttfPath String 是 ⽔印⽂字字体库路径
+返回值：
+转码是否成功
+备注：
+⽆。
+关联接⼝：
+详⻅ stopTrans 
+11.2 对⽂件进⾏转码（不转码私有数据，直接转封装）
+接⼝名称：
+public startTransFileNoPrivate(windowId: string, filePath: string, targetPath: string): boolean
+--- Page 37 ---
+接⼝描述：
+对录制的海康码流⽂件进⾏转码，转成标准码流，可以被⼤多数设备直接播放，不⽀持私有数据和⽔印
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+filePath String 是 ⽬标转码⽂件路径
+targetPath String 是 转码⽂件存储路径
+返回值：
+转码是否成功
+备注：
+⽆。
+关联接⼝：
+详⻅ stopTrans 
+11.3 获取转码进度
+接⼝名称：
+public getProgress(windowId: string): number
+接⼝描述：
+获取转码进度
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+转码进度
+--- Page 38 ---
+备注：
+⽆。
+关联接⼝：
+⽆
+11.4 停⽌转码
+接⼝名称：
+public stopTrans(windowId: string): boolean
+接⼝描述：
+停⽌转码
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+转码停⽌是否成功
+备注：
+⽆。
+关联接⼝：
+⽆
+11.4 销毁转码
+接⼝名称：
+public destroyTrans(windowId: string): boolean
+接⼝描述：
+销毁转码
+--- Page 39 ---
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+销毁转码是否成功
+备注：
+⽆。
+关联接⼝：
+⽆
+12. 播放帧率设置
+12.1 获取码流帧率
+接⼝名称：
+public getFrameRate(windowId: string): number
+接⼝描述：
+获取码流帧率。
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+返回值：
+获取成功返回码流帧率，获取失败返回 -1 。若码流中的帧率⼩于 1 ，返回 0 。
+备注：
+⽆
+关联接⼝：
+--- Page 40 ---
+⽆。
+12.2 设置预期帧率
+接⼝名称：
+public setExpectFrameRate(windowId: string, rate: number)
+接⼝描述：
+设置预期帧率
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+rate number 是 预期帧率
+返回值：
+⽆
+备注：
+1. 此接⼝需要在播放成功后调⽤。
+2. 设置的预期帧率⼤于实际码流帧率的时候⽆效。
+3. 设置预期帧率⼩于 1 时⽆效。
+4. 开启硬解时⽆效。
+关联接⼝：
+⽆。
+12.3 设置多线程解码线程数
+接⼝名称：
+public setDecodeThreadNum(windowId: string, threadNum: number)
+接⼝描述：
+设置多线程解码线程数，进⼀步提升解码性能。
+--- Page 41 ---
+参数说明：
+成员名 数据类型 必填 说明
+windowId String 是 窗⼝ ID
+threadNum number 是 线程数，⽀持 1-8
+返回值：
+⽆
+备注：
+1. 线程数⽀持 1-8 。
+2. 仅⽀持 H264 和 H265 的编码码流（包含 smart264 和 smart265 ）。
+3. 开启硬解时⽆效。
+关联接⼝：
+⽆。
+回调函数定义
+1. 播放状态回调
+回调接⼝：
+type PlayStatusCallback = (result: PlayResult, errorCode: string) => void
+回调接⼝描述：
+⽤于开始实时预览、开始录像回放或播放本地⽂件，注册播放器状态回调。
+参数说明：
+成员名 数据类型 必填 说明
+status Status 是
+Status 为枚举，表⽰播放器状态。有四种类型： SUCCESS ：
+解码播放成功，视频画⾯显⽰； FAILED ：
+开启实时预览或录像回放失败，取流失败； EXCEPTION ：
+播放过程中发⽣异常，请从新取流； FINISH ：录像回放取流结束，
+录像播完了。
+--- Page 42 ---
+成员名 数据类型 必填 说明
+errorCodeString 否 错误码，只有在  status 状态为：   FAILED  、 EXCEPTION  才有值  ,
+其他  status 值为 "-1" 。
+备注：
+⽆
+关联接⼝：
+详⻅ start 、 playFile 
+2. 转码结束回调
+回调接⼝：
+type FormatEndCallback = () => void
+回调接⼝描述：
+⽤于开始转码前，注册转码结束回调。
+参数说明：
+⽆
+备注：
+⽆
+关联接⼝：
+详⻅ startRecordAndConvert 
+错误码及说明
+取流库错误码说明
+0x017 是媒体⽹关或媒体取流 SDK 的错误， 0x018 是视频点播服务的错误码， 0x019 是设备接⼊框架的错误
+码。
+下表是部分媒体取流客⼾端的错误码：
+--- Page 43 ---
+错误代码数值宏定义 说明
+0x0173ea60HPS_PUBLIC__SOCKET_CREATE_FAILED 创建 socket 失败
+0x0173ea61HPS_PUBLIC__SOCKET_SETREUSEADDR_FAILED 设置 socket 地址重⽤失败
+0x0173ea62HPS_PUBLIC__SOCKET_MAKEADDR_FAILED ⽣成 socket 地址结构失败
+0x0173ea63HPS_PUBLIC__SOCKET_SETBUFFERSIZE_FAILED 设置 socket 缓冲区失败
+0x0173ea64HPS_PUBLIC__SOCKET_BIND_FAILED 绑定 socket 端⼝失败
+0x0173ea65HPS_PUBLIC__SOCKET_LISTEN_FAILED 监听 socket 失败
+0x0173ea66HPS_PUBLIC__SOCKET_CONNECT_FAILED 连接 socket 失败
+0x0173ea67HPS_PUBLIC__SOCKET_HANDLE_INVALID socket 句柄⽆效
+0x0173ea68HPS_PUBLIC__ASYNCIO_BINDIOQUENE_FAILED 绑定 io 完成端⼝队列失败
+0x0173ea69HPS_PUBLIC__ASYNCIO_SENDDATA_FAILED iocp 发送数据失败
+0x0173ea6aHPS_PUBLIC__ASYNCIO_RECVDATA_FAILED iocp 接收数据失败
+0x0173ea6bHPS_PUBLIC__ASYNCIO_POSTIOSTATUS_FAILED 投递 iocp 完成状态失败
+0x0173ea6cHPS_PUBLIC__ASYNCIO_ACCEPT_FAILED iocp 接收连接失败
+0x0173ea6dHPS_PUBLIC__ASYNCIO_BINDIOHANDLE_FAILED 绑定 io 完成端⼝句柄失败
+0x0173ea6eHPS_PUBLIC__MELLOC_MEM_FAILED 内存申请失败
+0x0173ea6f HPS_PUBLIC__FUNC_PARAMS_INVALID 函数参数⽆效
+0x0173ea70HPS_PUBLIC__FUNC_NOT_SUPPORT 功能不⽀持或未实现
+0x0173ea71HPS_PUBLIC__IDENTIFY_TOKEN_INVALID ⾝份认证 token ⽆效
+0x0173ea72HPS_PUBLIC__SESSIONHANDLE_INVALID 会话 handle ⽆效
+0x0173ea73HPS_PUBLIC__URL_FORMAT_INVALID url 格式错误
+0x0173ea74HPS_PUBLIC__LENGTH_OUTLIMIT 数据⻓度超出限制范围
+0x0173ea75HPS_PUBLIC__RTSP_RSP_ERROR rtsp 协议报⽂异常
+0x0173ea76HPS_PUBLIC__TRANSMETHOD_INVALID 传输⽅式⽆效或不⽀持
+0x0173ea77HPS_PUBLIC__HTRACE_FUNC_FAIL 埋点库调⽤异常
+0x0173ea78HPS_TRANS__REPEAT_OPEN_FAILED 重复打开传输连接
+--- Page 44 ---
+错误代码数值宏定义 说明
+0x0173ea79HPS_TRANS__SOCKET_SETMULTITTL_FAILED 设置 socket 多播 ttl 失败
+0x0173ea7bHPS_RTSP__RSAKEY_INIT_FAILED rsa 公钥初始化失败
+0x0173ea7cHPS_RTSP__RSA_ENCRYPT_FAILED rsa 公钥加密失败
+0x0173ea7dHPS_RTSP__AES_ENCRYPT_FAILED aes 加密失败
+0x0173ea7eHPS_RTSP__BASIC_ENCODE_FAILED base64 编码失败
+0x0173ea7f HPS_RTSP__GET_RAND_NUM_FAIL 获取随机数失败
+0x0173ea80HPS_RTSP__ASYNC_CB_EXCEPTION 异步消息回调异常
+0x0173ea81HPS_RTSP__SESSION_STATE_INVALID rtsp 会话状态⽆效
+0x0173ea82HPS_RTSP__ASYNCINFO_INVALID rtsp 异步会话信息⽆效
+0x0173ea83HPS_RTSP__CONFIG_SESSION_INVALID 会话配置信息⽆效
+0x0173ea85HPS_RTSP__IPCONVERT_FAILED ip/ 域名转换 ip 失败
+0x0173ea86HPS_RTSP__SEND_DESCRIBE_ERROR 发送 describe 失败
+0x0173ea87HPS_RTSP__RECV_DESCRIBE_TIMEOUT接收 describe 响应超时
+0x0173ea88HPS_RTSP__SEND_SETUP_ERROR 发送 setup 失败
+0x0173ea89HPS_RTSP__RECV_SETUP_TIMEOUT 接收 setup 响应超时
+0x0173ea8aHPS_RTSP__SEND_PLAY_ERROR 发送 play 失败
+0x0173ea8bHPS_RTSP__RECV_PLAY_TIMEOUT 接收 play 响应超时
+0x0173ea8cHPS_RTSP__SEND_TREARDOWN_ERROR发送 teardown 失败
+0x0173ea8dHPS_RTSP__RECV_TREARDWN_TIMEOUT接收 teardown 响应超时
+0x0173ea8eHPS_RTSP__SEND_OPTIONS_ERROR 发送 options 失败
+0x0173ea8f HPS_RTSP__RECV_OPTIONS_TIMEOUT 接收 options 响应超时
+0x0173ea90HPS_RTSP__SEND_PAUSE_ERROR 发送 pause 失败
+0x0173ea91HPS_RTSP__RECV_PAUSE_TIMEOUT 接收 pause 响应超时
+0x0173ea92HPS_RTSP__SEND_FORCEIFRAME_ERROR发送 forceiframe 失败
+0x0173ea93HPS_RTSP__RECV_FORCEIFRAME_TIMEOUT接收 forceiframe 响应超时
+--- Page 45 ---
+错误代码数值宏定义 说明
+0x0173ea94HPS_RTSP__SEND_SETPARAMETER_ERROR 发送 setparameter 失败
+0x0173ea95HPS_RTSP__RECV_SETPARAMETER_TIMEOUT接收 setparameter 响应超时
+0x0173ea96HPS_RTSP__ASYNC_RECV_TIMEOUT 异步接收超时
+0x0173ea97HPS_RTSP__RECV_NOT_FULL 数据接收不完整
+0x0173ea98HPS_RTSP__PARSE_RTSP_FAILED 解析 rtsp 报⽂失败
+0x0173ea99HPS_RTSP__HEARTBEAT_TIMEOUT ⼼跳超时 (client 与 server 间 )
+0x0173ea9aHPS_RTSP__PROC_RECVDATA_EXCEPTION 处理接收到的数据异常
+0x0173ea9bHPS_RTSP__GET_SERVER_UDPPORT_FAIL 获取 server 端 udp 端⼝失败
+0x0173ea9cHPS_RTSP__CREATE_UDPTRANS_FAIL 创建 udp 传输失败
+0x0173ea9dHPS_RTSP__CREATE_TCPTRANS_FAIL 创建 tcp 传输失败
+0x0173ea9eHPS_RTSP__OPEN_UDPTRANS_FAIL 开启 udp 传输失败
+0x0173ea9f HPS_RTSP__OPEN_TCPTRANS_FAIL 开启 tcp 传输失败
+0x0173eaa0HPS_RTSP__SOCKET_SETOPT_FAIL socket 设置失败
+0x0173eaa1HPS_RTSP__SERVER_NOT_VTM 请求端不是集群调度节点
+0x0173eaa2HPS_RTSP__THREAD_HANDLE_INVALID 线程句柄⽆效
+0x0173eaa3HPS_RTSP__NO_RTSP_SESSION ⽆可⽤会话句柄
+0x0173eaa4HPS_RTSP__HANDLE_ALREADY_IN_QUENE会话句柄已经在队列中
+0x0173eaa5HPS_RTSP__CREATE_ASYNC_QUENE_FAIL 创建异步 io 队列失败
+0x0173eaa6HPS_STREAM__CB_BLOCK 回调线程出现阻塞
+0x0173eaa7HPS_STREAM__SYSTRANS_FAIL 转封装库接⼝调⽤失败
+0x0173eaa8HPS_STREAM__GET_EXEPATH_FAIL 获取 /
+设置当前程序运⾏路径失败
+0x0173eaa9HPS_STREAM__FILE_OPEN_FAIL ⽂件打开失败
+0x0173eaaaHPS_STREAM__JSON_PARSE_FAIL json 解析失败
+0x0173eaabHPS_STREAM__PARSE_SDP_FAIL sdp 解析失败
+--- Page 46 ---
+错误代码数值宏定义 说明
+0x0173eaacHPS_STREAM__NOT_INIT sdk 未初始化
+0x0173eaadHPS_STREAM__RTSP_CLIENT_INIT_FAIL rtsp 协议栈未初始化
+0x0173eaaeHPS_STREAM__MEDIACOUNT_LESS_ZEROsdp 媒体信息少于等于 0
+0x0173eaaf HPS_STREAM__ABSTIME_ERROR 绝对时间转换失败
+0x0173eab0HPS_STREAM__BUFFER_TOO_SHORT buffer ⻓度不⾜
+0x0173eab1HPS_STREAM__TRY_TIMES_FAIL 多次尝试取流后依旧失败
+常⻅问题排查
+1. 开启实时预览或录像回放后，始终不显⽰画⾯？
+⾸先请确认要查看的监控设备是否是⼤华设备，开放平台 OpenAPI ⾃ V1.1 版本⽀持在获取监控点取流 URL
+的请求体 "
+expand"
+字段中指定扩展字段为 :  "expand": " transcode=1&videotype=h264" 。否则 SDK ⽆法解码⼤华协议的码流，
+导致画⾯⽆法显⽰。
+2. 开启语⾳对讲失败？
+1. 请确认进⾏对讲的设备类型，⽬前仅⽀持海康、国标、 Ehome 协议接⼊的监控设备语⾳对讲。
+2. 如果出现错误码： 0x03d1000b 则此设备的⾳频解码类型是 Android ⼿机不⽀持的类型。
+解码类型只⽀持： G722 、 G711_U 、 G711_A 三种，需要把设备的解码类型改成⽀持的解码类型
+3. 进⾏本地录像后发现没有录像⽂件⽣成？
+1. 请检测 App 是否有写⼊权限，如没有，则⽆法保存录像⽂件。
+2. 请确认是否使⽤转码库将录像⽂件进⾏转码，如已使⽤，请确认是否正常完成转码。
+4. 为什么 SDK 不⽀持云台操作？
+SDK 只负责取流及解码展⽰。⽽云台操作需要通过开放平台 OpenAPI 接⼝调⽤设备能⼒实现。
+5. 鹰眼全景相机设备⽆法预览
+鹰眼全景相机设备不⽀持⼦码流，只⽀持主码流。将码流切换成主码流即可预览。

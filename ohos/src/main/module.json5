@@ -1,0 +1,10 @@
+{
+  "module": {
+    "name": "flutter_hatomplayer",
+    "type": "har",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ]
+  }
+}
