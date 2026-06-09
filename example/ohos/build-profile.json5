@@ -1,0 +1,52 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "/Users/locgon/.ohos/config/default_ohos_ojCgFmCtaZbSlMCJt2NRRTJMKcopeocZ2faw7KES8XM=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B80B54CEDB2C54265579D9BB07A78FF02BD8EB6ACE02D2E7D04342AE127B876B40641FB985FDB0E",
+          "profile": "/Users/locgon/.ohos/config/default_ohos_ojCgFmCtaZbSlMCJt2NRRTJMKcopeocZ2faw7KES8XM=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/locgon/.ohos/config/default_ohos_ojCgFmCtaZbSlMCJt2NRRTJMKcopeocZ2faw7KES8XM=.p12",
+          "storePassword": "0000001BB6B5BD4380EB3461696BA050FE7B81695BBDDE59681AB10F77F74F6B00365B9060344BB8927CD6"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compatibleSdkVersion": "5.1.0(18)",
+        "runtimeOS": "HarmonyOS",
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "profile"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}

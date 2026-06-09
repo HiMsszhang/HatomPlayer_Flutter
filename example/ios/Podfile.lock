@@ -1,0 +1,28 @@
+PODS:
+  - Flutter (1.0.0)
+  - flutter_hatomplayer (0.0.1):
+    - Flutter
+    - hatomplayer-core
+  - hatomplayer-core (2.3.2)
+
+DEPENDENCIES:
+  - Flutter (from `Flutter`)
+  - flutter_hatomplayer (from `.symlinks/plugins/flutter_hatomplayer/ios`)
+  - hatomplayer-core (from `./Frameworks`)
+
+EXTERNAL SOURCES:
+  Flutter:
+    :path: Flutter
+  flutter_hatomplayer:
+    :path: ".symlinks/plugins/flutter_hatomplayer/ios"
+  hatomplayer-core:
+    :path: "./Frameworks"
+
+SPEC CHECKSUMS:
+  Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
+  flutter_hatomplayer: afb95dd3825d592451bf3d69eb285a8a9f74b76c
+  hatomplayer-core: 9d79b9b52b0e5de97b6126cb68fc551a7338dee0
+
+PODFILE CHECKSUM: 55a28b99bbc5633c39f8f420c940c79c824ff5bc
+
+COCOAPODS: 1.16.2
